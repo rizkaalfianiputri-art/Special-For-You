@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special For You, Adek! :3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #F6F4EF;
+            --card-bg: #FFFFFF;
+            --text-main: #1F1E1C;
+            --text-muted: #757068;
+            --accent: #B69568;
+            --border: rgba(31, 30, 28, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .step {
+            display: none;
+            animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+            display: block;
+            font-weight: 500;
+        }
+
+        h1, h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .lock-title {
+            font-size: clamp(2rem, 6vw, 2.6rem);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1.5px solid var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .pin-dot.filled {
+            background-color: var(--text-main);
+            transform: scale(1.1);
+        }
+
+        .error-msg {
+            height: 20px;
+            font-size: 0.8rem;
+            color: #C0564B;
+            margin-bottom: 20px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .error-msg.show {
+            opacity: 1;
+        }
+
+        .shake {
+            animation: shake 0.35s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .num-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.15rem;
+            height: 58px;
+            border-radius: 50%;
+            width: 58px;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .num-btn:hover {
+            border-color: var(--text-main);
+            background-color: rgba(31, 30, 28, 0.04);
+        }
+
+        .num-btn:active {
+            transform: scale(0.92);
+            background-color: var(--text-main);
+            color: var(--bg-color);
+        }
+
+        .num-btn.action-btn {
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            border: none;
+            color: var(--text-muted);
+        }
+
+        .mini-calendar {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 16px 20px;
+            max-width: 280px;
+            margin: 0 auto 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+            text-align: left;
+        }
+
+        .cal-header {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+            font-size: 0.75rem;
+        }
+
+        .cal-day-name {
+            color: var(--text-muted);
+            font-weight: 500;
+            padding-bottom: 6px;
+        }
+
+        .cal-date {
+            padding: 6px 0;
+            color: var(--text-main);
+            font-weight: 300;
+            position: relative;
+        }
+
+        .cal-date.muted {
+            color: #C4C0B8;
+        }
+
+        .cal-date.circled {
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .cal-date.circled::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .candle-stage {
+            padding: 20px 20px;
+            margin: 10px 0 20px;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .candle-container {
+            position: relative;
+            width: 60px;
+            height: 140px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .flame-wrapper {
+            position: relative;
+            width: 24px;
+            height: 44px;
+            margin-bottom: 4px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .flame {
+            width: 18px;
+            height: 36px;
+            background: radial-gradient(ellipse at bottom, #FFF8E7 10%, #FFCA57 55%, #E67E22 100%);
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(255, 190, 70, 0.7), 0 0 40px rgba(255, 170, 50, 0.4);
+            animation: flicker 1.6s infinite alternate ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        .flame-wrapper.out {
+            opacity: 0;
+            transform: scale(0.3) translateY(10px);
+        }
+
+        .smoke {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 6px;
+            height: 25px;
+            background: rgba(117, 112, 104, 0.35);
+            border-radius: 50%;
+            filter: blur(4px);
+            opacity: 0;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .smoke.rise {
+            animation: smokeRise 1.8s ease-out forwards;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1.5deg); }
+            50% { transform: scale(1.04, 0.96) rotate(1.5deg); }
+            100% { transform: scale(0.98, 1.03) rotate(-1deg); }
+        }
+
+        @keyframes smokeRise {
+            0% { opacity: 0.7; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-40%, -55px) scale(2.8); }
+        }
+
+        .wick {
+            width: 2px;
+            height: 10px;
+            background: #2C2A29;
+        }
+
+        .wax {
+            width: 34px;
+            height: 95px;
+            background: linear-gradient(to right, #EFECE6, #FFFFFF 45%, #E5E0D5);
+            border-radius: 4px 4px 2px 2px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            position: relative;
+        }
+
+        .wax::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: -18px;
+            width: 70px;
+            height: 6px;
+            background: #E2DDD2;
+            border-radius: 50%;
+        }
+
+        .letter-card {
+            background: var(--card-bg);
+            padding: clamp(28px, 6vw, 44px);
+            border: 1px solid var(--border);
+            text-align: left;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.03);
+        }
+
+        .letter-header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+
+        .letter-header h1 {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            margin-top: 6px;
+        }
+
+        .letter-header em {
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .letter-body p {
+            font-size: 0.95rem;
+            color: #46433E;
+            line-height: 1.8;
+            margin-bottom: 18px;
+            font-weight: 300;
+        }
+
+        .letter-body p:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        
+        <!-- HALAMAN 1: PASSCODE TANGGAL LAHIR -->
+        <div class="step active" id="step1">
+            <span class="tag">Private Access</span>
+            <h1 class="lock-title">Masukkan Kode</h1>
+            <p class="subtitle">tanggal & bulan lahir kamuu</p>
+
+            <div class="pin-display" id="pinDisplay">
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+            </div>
+
+            <div class="error-msg" id="errorMsg">hayoo, kok salah? coba ingat-ingat lagi</div>
+
+            <div class="numpad">
+                <button class="num-btn" onclick="pressNum('1')">1</button>
+                <button class="num-btn" onclick="pressNum('2')">2</button>
+                <button class="num-btn" onclick="pressNum('3')">3</button>
+                <button class="num-btn" onclick="pressNum('4')">4</button>
+                <button class="num-btn" onclick="pressNum('5')">5</button>
+                <button class="num-btn" onclick="pressNum('6')">6</button>
+                <button class="num-btn" onclick="pressNum('7')">7</button>
+                <button class="num-btn" onclick="pressNum('8')">8</button>
+                <button class="num-btn" onclick="pressNum('9')">9</button>
+                <button class="num-btn action-btn" onclick="clearPin()">Hapus</button>
+                <button class="num-btn" onclick="pressNum('0')">0</button>
+                <button class="num-btn action-btn" onclick="deleteLast()">←</button>
+            </div>
+        </div>
+
+        <!-- HALAMAN 2: KALENDER & TIUP LILIN -->
+        <div class="step" id="step2">
+            <span class="tag">Make a Wish</span>
+            <h2 class="lock-title" style="font-size: 1.8rem; margin-bottom: 6px;">Hari Spesial</h2>
+            <p class="subtitle" style="margin-bottom: 20px;">tutup mata & buat harapan, lalu klik lilinnya</p>
+
+            <div class="mini-calendar">
+                <div class="cal-header">Desember</div>
+                <div class="cal-grid">
+                    <div class="cal-day-name">Sn</div>
+                    <div class="cal-day-name">Sl</div>
+                    <div class="cal-day-name">Rb</div>
+                    <div class="cal-day-name">Km</div>
+                    <div class="cal-day-name">Jm</div>
+                    <div class="cal-day-name">Sb</div>
+                    <div class="cal-day-name">Mg</div>
+
+                    <div class="cal-date muted">28</div>
+                    <div class="cal-date muted">29</div>
+                    <div class="cal-date muted">30</div>
+                    <div class="cal-date muted">31</div>
+                    <div class="cal-date">1</div>
+                    <div class="cal-date">2</div>
+                    <div class="cal-date">3</div>
+
+                    <div class="cal-date">4</div>
+                    <div class="cal-date">5</div>
+                    <div class="cal-date">6</div>
+                    <div class="cal-date">7</div>
+                    <div class="cal-date">8</div>
+                    <div class="cal-date">9</div>
+                    <div class="cal-date">10</div>
+
+                    <div class="cal-date">11</div>
+                    <div class="cal-date">12</div>
+                    <div class="cal-date">13</div>
+                    <div class="cal-date">14</div>
+                    <div class="cal-date">15</div>
+                    <div class="cal-date">16</div>
+                    <div class="cal-date">17</div>
+
+                    <div class="cal-date">18</div>
+                    <div class="cal-date">19</div>
+                    <div class="cal-date">20</div>
+                    <div class="cal-date">21</div>
+                    <div class="cal-date">22</div>
+                    <div class="cal-date">23</div>
+                    <div class="cal-date">24</div>
+
+                    <div class="cal-date">25</div>
+                    <div class="cal-date">26</div>
+                    <div class="cal-date">27</div>
+                    <div class="cal-date">28</div>
+                    <div class="cal-date">29</div>
+                    <div class="cal-date circled">30</div>
+                    <div class="cal-date">31</div>
+                </div>
+            </div>
+
+            <div class="candle-stage" onclick="blowCandle()">
+                <div class="candle-container">
+                    <div class="smoke" id="smoke"></div>
+                    <div class="flame-wrapper" id="flameWrapper">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="wick"></div>
+                    <div class="wax"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN 3: SURAT UCAPAN -->
+        <div class="step" id="step3">
+            <div class="letter-card">
+                <div class="letter-header">
+                    <span class="tag">A Note For You</span>
+                    <h1>Happy Birthday,<br><em>Adit.</em></h1>
+                </div>
+
+                <div class="letter-body">
+                    <p>
+                        happy birthday ya sayang, thank you udah hadir di hidup aku. aku berharap dengan bertambahnya usia kamu sekarang, kamu bisa jadi lebih baik dari yang sebelumnya.
+                    </p>
+                    <p>
+                        terima kasih udah bertahan sejauh ini. kamu kereen, always keren dd.. =] i love you.
+                    </p>
+                    <p>
+                        sehat selalu, panjang umur, dan semoga lebih banyak alasan buat ketawa tahun ini [salah satunya aku, PRANK]
+                    </p>
+                    <p>
+                        SUMPAH MAAF BANGET YA ALAY WKWKWKWKW, bareng bareng terus yaaaa.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const SECRET_CODE = "3012"; 
+        
+        let currentInput = "";
+        const dots = document.querySelectorAll('.pin-dot');
+        const errorMsg = document.getElementById('errorMsg');
+        const pinDisplay = document.getElementById('pinDisplay');
+
+        function updateDots() {
+            dots.forEach((dot, idx) => {
+                if (idx < currentInput.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            });
+        }
+
+        function pressNum(num) {
+            if (currentInput.length < 4) {
+                currentInput += num;
+                updateDots();
+                errorMsg.classList.remove('show');
+
+                if (currentInput.length === 4) {
+                    setTimeout(checkCode, 200);
+                }
+            }
+        }
+
+        function deleteLast() {
+            currentInput = currentInput.slice(0, -1);
+            updateDots();
+            errorMsg.classList.remove('show');
+        }
+
+        function clearPin() {
+            currentInput = "";
+            updateDots();
+            errorMsg.classList.remove('show');
+        }
+
+        function checkCode() {
+            if (currentInput === SECRET_CODE) {
+                goToStep('step1', 'step2');
+            } else {
+                errorMsg.classList.add('show');
+                pinDisplay.classList.add('shake');
+                setTimeout(() => {
+                    pinDisplay.classList.remove('shake');
+                    clearPin();
+                }, 400);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('step1').classList.contains('active')) return;
+            if (e.key >= '0' && e.key <= '9') pressNum(e.key);
+            if (e.key === 'Backspace') deleteLast();
+        });
+
+        function goToStep(fromId, toId) {
+            document.getElementById(fromId).classList.remove('active');
+            document.getElementById(toId).classList.add('active');
+        }
+
+        let candleBlown = false;
+
+        function blowCandle() {
+            if (candleBlown) return;
+            candleBlown = true;
+
+            document.getElementById('flameWrapper').classList.add('out');
+            document.getElementById('smoke').classList.add('rise');
+
+            setTimeout(() => {
+                goToStep('step2', 'step3');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
